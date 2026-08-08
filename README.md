@@ -61,25 +61,33 @@ curl -s localhost:8000/v1/chat/completions -H "Authorization: Bearer $PROXY_KEY"
 
 ## ৩. Deno Deploy-তে ডিপ্লয়
 
-### deployctl দিয়ে (দ্রুততম)
+> **`deployctl` ব্যবহার করবে না।** ওটা পুরোনো Deploy Classic (`dash.deno.com`)।
+> বর্তমান প্ল্যাটফর্মের টোকেন `ddo_` দিয়ে শুরু হয় এবং `deno deploy`
+> (deno 2.x-এর বিল্ট-ইন সাবকমান্ড, `console.deno.com`) লাগে।
 
-```bash
-deno install -gArf jsr:@deno/deployctl
-```
+### GitHub দিয়ে — সুপারিশকৃত
 
-```bash
-deployctl deploy --project=codex-oauth-proxy --entrypoint=src/main.ts --prod
-```
+লোকাল আপলোডারে একটা ফাঁদ আছে (নিচে দেখো), তাই git থেকে টানাই নির্ভরযোগ্য:
 
-প্রথমবার ব্রাউজারে লগইন চাইবে। এরপর ড্যাশবোর্ডে গিয়ে **Settings → Environment
-Variables**-এ `OPENAI_REFRESH_TOKEN` আর `PROXY_KEY` যোগ করো, তারপর একবার redeploy।
-
-### GitHub দিয়ে
-
-1. এই ফোল্ডারটা একটা GitHub রেপোতে push করো (`.env` যাবে না — `.gitignore`-এ আছে)
-2. [dash.deno.com](https://dash.deno.com) → New Project → রেপো সিলেক্ট করো
+1. রেপোতে push করো (`.env` যাবে না — `.gitignore`-এ আছে)
+2. [console.deno.com](https://console.deno.com) → New App → GitHub রেপো সিলেক্ট
 3. Entrypoint: `src/main.ts`
-4. Environment Variables-এ দুটো secret যোগ করো
+4. Environment Variables-এ `OPENAI_REFRESH_TOKEN` আর `PROXY_KEY` যোগ করো
+
+### লোকাল থেকে
+
+```bash
+export DENO_DEPLOY_TOKEN=ddo_xxxxx
+```
+
+```bash
+./scripts/deploy.sh
+```
+
+⚠️ **আপলোডার entrypoint-এর module graph ধরে ফাইল পাঠায়।** প্রথম `create`-এই
+সঠিক entrypoint (`src/main.ts`) না দিলে বাকি ফাইল কখনো আপলোড হয় না, আর পরের
+প্রতিটা deploy `Entrypoint at '...' not found` দিয়ে fail করে। ভুল হয়ে গেলে
+নতুন নামে অ্যাপ বানাতে হবে — CLI-তে app delete নেই, ড্যাশবোর্ড থেকে মুছতে হয়।
 
 ## ৪. ব্যবহার
 
@@ -102,9 +110,11 @@ export OPENAI_API_KEY="<PROXY_KEY>"
   সার্ভারে parse হয়ে JSON-এ জোড়া লাগে — অনেক বেশি CPU খায়।
 - **`PROXY_KEY` ছাড়া প্রক্সি বন্ধ থাকে** (503)। পাবলিক URL-এ key ছাড়া রাখলে যে কেউ
   তোমার ChatGPT অ্যাকাউন্ট খরচ করবে।
-- **Refresh token rotation** — Deno KV-তে atomic check দিয়ে লেখা হয়, তাই সমান্তরাল
-  রিফ্রেশে টোকেন হারায় না। KV না পেলে in-memory fallback-এ চলে যায় (তখন প্রতি
-  cold start-এ একবার রিফ্রেশ হবে, আর rotate হলে `.env`-এর টোকেন আপডেট করতে হবে)।
+- **Deno KV এই প্ল্যাটফর্মে নেই** — লাইভে যাচাই করা হয়েছে, `Deno.openKv is not a
+  function`। তাই `src/credentials.ts`-এর in-memory fallback পাথটাই আসলে চলে:
+  প্রতি cold start-এ একবার রিফ্রেশ হয়, আর OpenAI যদি refresh token rotate করে
+  তবে নতুনটা persist হবে না (তখন env var-এর টোকেন হাতে আপডেট করতে হবে)।
+  KV ফিরে এলে atomic-check কোডপথটা এমনিতেই সক্রিয় হয়ে যাবে।
 - **`refresh_token` পাসওয়ার্ডের সমান।** commit করো না, শেয়ার করো না।
 
 ## লাইসেন্স ও দায়
