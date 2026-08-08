@@ -1,0 +1,27 @@
+{
+	"name": "codex-oauth-proxy",
+	"version": "0.1.0",
+	"exports": "./src/main.ts",
+	"tasks": {
+		"dev": "deno run --allow-net --allow-env --allow-sys --allow-read --unstable-kv --env-file --watch src/main.ts",
+		"start": "deno run --allow-net --allow-env --allow-sys --allow-read --unstable-kv --env-file src/main.ts",
+		"token": "deno run --allow-read --allow-env scripts/get-refresh-token.ts",
+		"check": "deno check src/main.ts"
+	},
+	"imports": {
+		"hono": "jsr:@hono/hono@^4.6.0",
+		"hono/cors": "jsr:@hono/hono@^4.6.0/cors",
+		"@openai-oauth/core": "npm:@openai-oauth/core@^2.0.0",
+		"@openai-oauth/ai-sdk": "npm:@openai-oauth/ai-sdk@^2.0.0",
+		"ai": "npm:ai@^6.0.116"
+	},
+	"compilerOptions": {
+		"lib": ["deno.window", "deno.unstable", "dom"],
+		"strict": true
+	},
+	"fmt": {
+		"useTabs": true,
+		"semiColons": false,
+		"lineWidth": 80
+	}
+}

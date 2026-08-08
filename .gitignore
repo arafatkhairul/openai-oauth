@@ -1,0 +1,6 @@
+.env
+.env.local
+.deno/
+deno.lock
+node_modules/
+*.log
