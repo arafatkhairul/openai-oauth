@@ -23,6 +23,10 @@
 	},
 	"deploy": {
 		"org": "arafatkhairul",
-		"app": "codex-oauth-proxy"
+		"app": "codex-api-kb"
 	}
 }
+
+
+
+
