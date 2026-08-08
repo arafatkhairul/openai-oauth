@@ -158,3 +158,5 @@ export { app }
 
 // Deno Deploy নিজেই পোর্ট ঠিক করে দেয়; লোকালে PORT দিয়ে বদলানো যায়।
 Deno.serve({ port: Number(Deno.env.get("PORT") ?? 8000) }, app.fetch)
+
+// build: 20260808T233309Z

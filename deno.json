@@ -23,9 +23,12 @@
 	},
 	"deploy": {
 		"org": "arafatkhairul",
-		"app": "codex-api-kb"
+		"app": "codex-proxy-kb"
 	}
 }
+
+
+
 
 
 
