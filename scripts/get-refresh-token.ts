@@ -1,10 +1,13 @@
 /**
  * লোকাল Codex auth ফাইল থেকে refresh token বের করে দেখায়।
  *
- *   deno task token
+ *   deno task token          # তথ্য সহ
+ *   deno task token --raw    # শুধু টোকেনটা (স্ক্রিপ্টে পাইপ করার জন্য)
  *
  * আগে `npx openai-oauth login` (বা `codex login`) চালিয়ে নিতে হবে।
  */
+
+const raw = Deno.args.includes("--raw")
 
 const candidates = [
 	Deno.env.get("CODEX_HOME")
@@ -47,12 +50,16 @@ if (!refreshToken) {
 	Deno.exit(1)
 }
 
-console.log(`উৎস       : ${found.path}`)
-console.log(`account_id: ${found.data.tokens?.account_id ?? "(নেই)"}`)
-console.log(`শেষ রিফ্রেশ : ${found.data.last_refresh ?? "(নেই)"}`)
-console.log("")
-console.log("OPENAI_REFRESH_TOKEN নিচেরটা:")
-console.log("")
-console.log(refreshToken)
-console.log("")
-console.log("⚠️  এটা পাসওয়ার্ডের সমান। git-এ commit করো না, কাউকে দিও না।")
+if (raw) {
+	console.log(refreshToken)
+} else {
+	console.log(`উৎস       : ${found.path}`)
+	console.log(`account_id: ${found.data.tokens?.account_id ?? "(নেই)"}`)
+	console.log(`শেষ রিফ্রেশ : ${found.data.last_refresh ?? "(নেই)"}`)
+	console.log("")
+	console.log("OPENAI_REFRESH_TOKEN নিচেরটা:")
+	console.log("")
+	console.log(refreshToken)
+	console.log("")
+	console.log("⚠️  এটা পাসওয়ার্ডের সমান। git-এ commit করো না, কাউকে দিও না।")
+}
