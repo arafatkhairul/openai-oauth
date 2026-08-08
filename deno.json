@@ -1,7 +1,4 @@
 {
-	"name": "codex-oauth-proxy",
-	"version": "0.1.0",
-	"exports": "./src/main.ts",
 	"tasks": {
 		"dev": "deno run --allow-net --allow-env --allow-sys --allow-read --unstable-kv --env-file --watch src/main.ts",
 		"start": "deno run --allow-net --allow-env --allow-sys --allow-read --unstable-kv --env-file src/main.ts",
@@ -23,5 +20,9 @@
 		"useTabs": true,
 		"semiColons": false,
 		"lineWidth": 80
+	},
+	"deploy": {
+		"org": "arafatkhairul",
+		"app": "codex-oauth-proxy"
 	}
 }
